@@ -1,0 +1,28 @@
+{
+  "name": "typescript_dec_2026",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iron1050/ai_reviewer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/iron1050/ai_reviewer/issues"
+  },
+  "homepage": "https://github.com/iron1050/ai_reviewer#readme",
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}

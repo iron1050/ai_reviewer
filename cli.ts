@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import inquirer from 'inquirer'
-const { exec } = require('node:child_process');
-
+import { exec }  from 'node:child_process';
+import {analyzeDiff, analyzePr} from './analyze';
 const program = new Command();
 const validTypes = ['default', 'special', 'custom'];
 function showError(message) {
@@ -12,11 +12,10 @@ function showError(message) {
   process.exit(1);
 }
 
-type PrInput = 
-  | {kind:'number'; prNumber: number; repo?: string}
+type PrInput =
+  | { kind: 'number'; prNumber: number; repo?: string }
   | { kind: 'url'; owner: string; repo: string; prNumber: number }
-  | { kind: 'url'; owner: string; repo: string; prNumber: number}
-
+  | { kind: 'local'; baseBranch?: string };
 
 function readDiff(raw: string  ): PrInput {
   return
@@ -64,10 +63,25 @@ program
   .description("read and review a GitHub Pull Request")
 
 program
-  .command("staged")
-  .description("Analyze the staged changes")
-  .action(() => {
-    exec('git diff --staged')
+  .command("analyze")
+  .description("Analyze code changes")
+  .addOption(new Option('--pr <number>', 'fetch PR via GitHub CLI').conflicts(['staged', 'diff' ]))
+  .addOption(new Option('--staged', 'review git staged changes').conflicts(['pr', 'diff' ]))
+  .addOption(new Option('--diff [base]', 'review git diff (optionally against a branch)').conflicts(['staged', 'pr' ]))
+
+  .action((options) => {
+    if(options.pr) {
+      //fetch w github
+      analyzeDiff(options.pr)
+      console.log(options.pr);
+    }else if (options.staged) {
+      // git diff --staged
+    }else if (options.diff) {
+            // run `git diff ${typeof options.diff === 'string' ? options.diff : ''}`
+    }else {
+      // do an interactive select prompt
+    }
+    
   });
 program.parse();
 

@@ -19,8 +19,10 @@
   },
   "homepage": "https://github.com/iron1050/ai_reviewer#readme",
   "dependencies": {
+    "@clack/prompts": "^1.9.0",
     "chalk": "^6.0.1",
-    "commander": "^15.1.0"
+    "commander": "^15.1.0",
+    "inquirer": "^16.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12"

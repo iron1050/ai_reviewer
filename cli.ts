@@ -2,12 +2,25 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
+import inquirer from 'inquirer'
+const { exec } = require('node:child_process');
 
 const program = new Command();
 const validTypes = ['default', 'special', 'custom'];
 function showError(message) {
   console.error(chalk.red.bold(`Error: ${message}`));
   process.exit(1);
+}
+
+type PrInput = 
+  | {kind:'number'; prNumber: number; repo?: string}
+  | { kind: 'url'; owner: string; repo: string; prNumber: number }
+  | { kind: 'url'; owner: string; repo: string; prNumber: number}
+
+
+function readDiff(raw: string  ): PrInput {
+  return
+
 }
 program
   .name('my-cli')
@@ -16,7 +29,7 @@ program
   .option('-d, --debug', 'output extra debugging information');
 
 
-program
+/*program
   .command("list")
   .description("List all items")
   .option("-a, --all", "list all items, including hidden ones")
@@ -29,7 +42,7 @@ program
 
 program 
   .command("create <name>")
-  .description("create a new item")
+  .description("create a new item with interactive input")
   .option('-t, --type <type>', 'specify the item type', 'default')
   .action((name, options) => {
     if(name.length <3) {
@@ -41,6 +54,20 @@ program
       process.exit(1);
     }
     console.log(`Creating item "${name}" of type "${options.type}"`);
+  });*/
+
+
+
+
+program
+  .command("pr <number>")
+  .description("read and review a GitHub Pull Request")
+
+program
+  .command("staged")
+  .description("Analyze the staged changes")
+  .action(() => {
+    exec('git diff --staged')
   });
 program.parse();
 

@@ -4,7 +4,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import inquirer from 'inquirer'
 import { exec }  from 'node:child_process';
-import {analyzeDiff, analyzePr} from './analyze';
+import {analyzeDiff, analyzePr} from './analyze.ts';
 const program = new Command();
 const validTypes = ['default', 'special', 'custom'];
 function showError(message) {

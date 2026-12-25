@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import z from 'zod';
 
 const execFileAsync = promisify(execFile);
 
@@ -22,11 +23,20 @@ export async function getPrMetadata(prNumber: string) {
 }
 
 
+console.log(await getPrDiff("1"));
+
 export  function analyzeDiff(diff_text :string) {
     
 }
 
 
-export async function analyzePr(pr_number : Number) {
+export async function analyzePr(pr_number : string) {
+    let diff_text = getPrDiff(pr_number);
+    let diff_metadata = getPrMetadata(pr_number);
     
 }
+
+
+
+
+const MySchema = z.string()

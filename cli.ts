@@ -7,7 +7,7 @@ import { exec }  from 'node:child_process';
 import {analyzeDiff, analyzePr} from './analyze.ts';
 const program = new Command();
 const validTypes = ['default', 'special', 'custom'];
-function showError(message) {
+function showError(message:string) {
   console.error(chalk.red.bold(`Error: ${message}`));
   process.exit(1);
 }
@@ -17,10 +17,10 @@ type PrInput =
   | { kind: 'url'; owner: string; repo: string; prNumber: number }
   | { kind: 'local'; baseBranch?: string };
 
-function readDiff(raw: string  ): PrInput {
-  return
+/*function readDiff(raw: string  ): PrInput {
+  return 0;
 
-}
+}*/
 program
   .name('my-cli')
   .description('A CLI application built with Commander.js')

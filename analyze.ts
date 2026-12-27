@@ -25,8 +25,18 @@ export async function getPrMetadata(prNumber: string) {
 
 
 
-export  function analyzeDiff(diff_text :string) {
-    
+export async function analyzeStaged(diff_text :string) {
+    const { stdout } = await execFileAsync('git', ['diff', '--staged'],{
+      maxBuffer: 1024*1024*10,
+    });
+    return stdout
+}
+
+export async function analyzeDiff(diff_text :string) {
+    const { stdout } = await execFileAsync('git', ['diff', '--staged'],{
+      maxBuffer: 1024*1024*10,
+    });
+    return stdout
 }
 
 
@@ -39,4 +49,3 @@ export async function analyzePr(pr_number : string) {
 
 
 
-const MySchema = z.string()

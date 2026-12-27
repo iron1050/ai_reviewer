@@ -4,7 +4,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import inquirer from 'inquirer'
 import { exec }  from 'node:child_process';
-import {analyzeDiff, analyzePr} from './analyze.ts';
+import {analyzeDiff, analyzePr, analyzeStaged} from './analyze.ts';
 import { codeAgent } from './agent.ts';
 import { spinner } from '@clack/prompts';
 const spin = spinner();
@@ -89,11 +89,33 @@ program
       }
       
 
-      console.log(options.pr);
+      
     }else if (options.staged) {
       // git diff --staged
+      spin.start("Investigating...");
+      try {
+        const DiffInfo = await analyzeStaged(options.pr);
+        console.log(DiffInfo);
+        const result = await codeAgent.generate({prompt: DiffInfo});
+        spin.stop("Done!");
+        console.log(result.text)
+      } catch (err) {
+        spin.stop("Failed :(");
+        showError(err instanceof Error ? err.message: String(err));
+      }
+
     }else if (options.diff) {
             // run `git diff ${typeof options.diff === 'string' ? options.diff : ''}`
+        try {
+          const DiffInfo = await analyzeStaged(options.pr);
+          console.log(DiffInfo);
+          const result = await codeAgent.generate({prompt: DiffInfo});
+          spin.stop("Done!");
+          console.log(result.text)
+      } catch (err) {
+        spin.stop("Failed :(");
+        showError(err instanceof Error ? err.message: String(err));
+      }
     }else {
       // do an interactive select prompt
     }

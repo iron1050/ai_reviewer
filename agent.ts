@@ -5,8 +5,8 @@ import { runAgentTUI } from '@ai-sdk/tui';
 import { read } from 'node:fs';
 import { z } from 'zod';
 
-const codeAgent = new ToolLoopAgent({
-    model: "google/gemini-3.8-flash",
+export const codeAgent = new ToolLoopAgent({
+    model: "deepseek/deepseek-v4.1-flash-1214",
     tools: {
         readCode: readCode,
         searchCode: searchCode
@@ -14,8 +14,3 @@ const codeAgent = new ToolLoopAgent({
 });
 
 
-await runAgentTUI({
-  title: 'Coding agent',
-  agent:codeAgent,
-}
-);

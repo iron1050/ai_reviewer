@@ -23,7 +23,7 @@ export async function getPrMetadata(prNumber: string) {
 }
 
 
-console.log(await getPrDiff("1"));
+
 
 export  function analyzeDiff(diff_text :string) {
     
@@ -31,9 +31,9 @@ export  function analyzeDiff(diff_text :string) {
 
 
 export async function analyzePr(pr_number : string) {
-    let diff_text = getPrDiff(pr_number);
-    let diff_metadata = getPrMetadata(pr_number);
-    
+    let diff_text = await getPrDiff(pr_number);
+    let diff_metadata = await getPrMetadata(pr_number);
+    return diff_text + '\n' + JSON.stringify(diff_metadata);
 }
 
 

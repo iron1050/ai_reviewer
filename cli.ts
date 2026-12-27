@@ -5,6 +5,9 @@ import chalk from 'chalk';
 import inquirer from 'inquirer'
 import { exec }  from 'node:child_process';
 import {analyzeDiff, analyzePr} from './analyze.ts';
+import { codeAgent } from './agent.ts';
+import { spinner } from '@clack/prompts';
+const spin = spinner();
 const program = new Command();
 const validTypes = ['default', 'special', 'custom'];
 function showError(message:string) {
@@ -69,10 +72,23 @@ program
   .addOption(new Option('--staged', 'review git staged changes').conflicts(['pr', 'diff' ]))
   .addOption(new Option('--diff [base]', 'review git diff (optionally against a branch)').conflicts(['staged', 'pr' ]))
 
-  .action((options) => {
+  .action( async (options) => {
     if(options.pr) {
       //fetch w github
-      analyzeDiff(options.pr)
+      
+      spin.start("Investigating...");
+      try {
+        const PrInformation = await analyzePr(options.pr);
+        console.log(PrInformation);
+        const result = await codeAgent.generate({prompt: PrInformation});
+        spin.stop("Done!");
+        console.log(result.text)
+      } catch (err) {
+        spin.stop("Failed :(");
+        showError(err instanceof Error ? err.message: String(err));
+      }
+      
+
       console.log(options.pr);
     }else if (options.staged) {
       // git diff --staged
@@ -83,7 +99,28 @@ program
     }
     
   });
-program.parse();
+
+
+program
+  .command("ask <bug>")
+  .action( async (bug) => { // because codeagent.generate is async, i must remember to await it, and make the function async
+    spin.start("Investigating...");
+    try {
+      const result = await codeAgent.generate({ prompt: bug });
+      spin.stop("Done!");
+      console.log(result.text);
+      for (const step of result.steps) {
+        for (const call of step.toolCalls) {
+          console.log(call.toolName, call.input);
+        } 
+      }
+    } catch (err) {
+      spin.stop("Failed :(");
+      showError(err instanceof Error ? err.message: String(err));
+    }
+    
+  })
+ await program.parseAsync();
 
 
 const options = program.opts();

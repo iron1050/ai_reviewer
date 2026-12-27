@@ -3,13 +3,49 @@ import { z } from 'zod';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createReadStream, } from 'node:fs'
+import path from 'node:path';
+
 import { open } from 'node:fs/promises';
+import { report } from 'node:process';
 
 
 const repoRoot = process.cwd();
 const execFileAsync = promisify(execFile);
 
+export function resolveSafePath(filePath:string): string | null {
+    const SECRET_PATTERNS = [
+    /^\.env/,                       // .env, .env.local
+    /\.env$/,                       // prod.env
+    /\.(pem|key|p12|pfx)$/,         // private keys and certificates
+    /^id_(rsa|dsa|ecdsa|ed25519)/,  // SSH keys
+    /^\.(npmrc|netrc|pgpass|git-credentials)$/, // files that can hold logins
+    /^credentials(\.json)?$/,       // AWS, Google Cloud
+    ];
+    
+    //return full path if allowed, or null if it isn't
+    const fullPath = path.resolve(repoRoot, filePath);
+    const relativePath = path.relative(repoRoot, fullPath);
+    if (path.isAbsolute(relativePath)) {
+        return null;
+    }
+    if(relativePath.endsWith(".env")) {
+        return null;
+    }
 
+    if(fullPath.startsWith(".."+path.sep)) {
+        return null;
+    }
+    if(!fullPath.includes(repoRoot)) {
+        return null;
+    }
+
+    const fileName = path.basename(fullPath).toLowerCase();
+    if (SECRET_PATTERNS.some((pattern) => pattern.test(fileName))) {
+        return null;
+    }
+    return fullPath;
+    
+}
 
 export const searchCode = tool({
     description: 'Wraps ripgrep (rg) to locate symbols, error messages, and file paths without dumping entire directories into context (max matches per file is 5, and max columns per line is 200, set by ripgrep flags)',
@@ -53,8 +89,13 @@ export const readCode = tool({
             return "Attempted to read more than 200 lines, keep your reads 200 lines or less";
         }
 
+        const safePath = resolveSafePath(filePath);
+        if(safePath===null) {
+            return "Access denied: that file is outside the repo or may contain secrets";
+        }
+        
         try {
-            file = await open(filePath);
+            file = await open(safePath);
             let lineNumber =1;
             
             for await (const line of file.readLines()) {
@@ -79,8 +120,7 @@ export const readCode = tool({
                 await file.close();
             }
         }
-        
-        
+    
         if(fileText.length===0) {
             return "No text found, revise your lines to read"
         } 

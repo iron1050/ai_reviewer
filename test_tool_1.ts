@@ -1,5 +1,9 @@
-import { searchCode, readCode } from './tools.ts';
+import { resolveSafePath } from './tools.ts';
+
+for (const p of ['tools.ts', '../secrets.txt', '.env', '.ENV', '.env.local', 'C:\\Windows\\win.ini']) {
+  console.log(p, '->', resolveSafePath(p));
+}
 
 
-
-console.log(await readCode.execute({filePath: "tools.ts", startLine:1, endLine:200}, ));
+const repoRoot = process.cwd();
+console.log(repoRoot);
